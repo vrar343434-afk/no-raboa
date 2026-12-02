@@ -1,0 +1,1495 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Новогодние открытки</title>
+<!-- Эмодзи-шрифт -->
+<link href="https://fonts.googleapis.com/css2?family=Noto+Color+Emoji&display=swap" rel="stylesheet">
+<!-- 4 новогодних шрифта -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@400;700&family=Pacifico&family=Lobster&family=Marck+Script&display=swap" rel="stylesheet">
+
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  
+  :root {
+    --emoji-font: 'Segoe UI Emoji', 'Apple Color Emoji', 'Noto Color Emoji', sans-serif;
+    /* Новогодние шрифты */
+    --font-christmas: 'Mountains of Christmas', cursive;
+    --font-pacifico: 'Pacifico', cursive;
+    --font-lobster: 'Lobster', cursive;
+    --font-marck: 'Marck Script', cursive;
+  }
+
+  body {
+    font-family:'Segoe UI',system-ui,sans-serif;
+    background:linear-gradient(135deg,#0f2027,#203a43,#2c5364);
+    min-height:100vh; color:#fff; overflow-x:hidden;
+  }
+
+  .emoji-font, .card .emoji, .preview .big-emoji, .card-view .big-emoji, .emoji-item, .locked .lock-icon {
+    font-family: var(--emoji-font);
+  }
+
+  /* Часы */
+  .clocks { position:fixed; top:14px; right:14px; z-index:50; display:flex; gap:10px; }
+  .clock {
+    background:rgba(0,0,0,.45); backdrop-filter:blur(8px);
+    border:1px solid rgba(255,255,255,.15);
+    border-radius:14px; padding:10px 14px; text-align:center; min-width:110px;
+  }
+  .clock .city { font-size:.7rem; letter-spacing:1px; color:#a8c0d0; text-transform:uppercase; margin-bottom:4px; }
+  .clock .time { font-size:1.3rem; font-weight:800; font-variant-numeric:tabular-nums; color:#ffd700; }
+  .clock .date { font-size:.7rem; color:#a8c0d0; margin-top:2px; }
+  .clock.dec31 { border-color:#4ecdc4; box-shadow:0 0 18px rgba(78,205,196,.5); }
+  .clock.dec31 .time { color:#4ecdc4; }
+  @media (max-width:600px) {
+    .clocks { top:auto; bottom:14px; right:50%; transform:translateX(50%); }
+    .clock { min-width:96px; padding:8px 10px; }
+    .clock .time { font-size:1.05rem; }
+  }
+
+  /* Снег */
+  .snowflake {
+    position:fixed; top:-10px; color:#fff; font-size:1.2em;
+    opacity:.7; animation:fall linear infinite; pointer-events:none; z-index:1;
+    font-family: var(--emoji-font);
+  }
+  @keyframes fall { to { transform:translateY(105vh) rotate(360deg); } }
+
+  header { text-align:center; padding:30px 20px 10px; position:relative; z-index:2; }
+  header h1 {
+    font-size:2.5rem;
+    font-family: var(--font-christmas);
+    background:linear-gradient(90deg,#ffd700,#ff6b6b,#4ecdc4);
+    -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text;
+  }
+  header p { color:#a8c0d0; margin-top:8px; }
+
+  /* Карусель */
+  .carousel-wrap { position:relative; max-width:1100px; margin:30px auto; padding:0 60px; z-index:2; }
+  .carousel {
+    display:flex; gap:20px; overflow-x:auto; scroll-behavior:smooth;
+    padding:20px 10px; scrollbar-width:none;
+  }
+  .carousel::-webkit-scrollbar { display:none; }
+
+  .card {
+    flex:0 0 260px; height:340px; border-radius:18px; cursor:pointer;
+    position:relative; overflow:hidden; transition:transform .3s,box-shadow .3s;
+    display:flex; align-items:center; justify-content:center; text-align:center;
+    box-shadow:0 8px 25px rgba(0,0,0,.4);
+    border:2px solid rgba(255,255,255,.1);
+  }
+  .card:hover {
+    transform:translateY(-10px) scale(1.03);
+    box-shadow:0 15px 40px rgba(255,215,0,.3);
+    border-color:#ffd700;
+  }
+  .card .emoji { font-size:5rem; }
+  .card .title { font-size:1.1rem; margin-top:10px; font-weight:600; }
+  .card-create { border:3px dashed #4ecdc4; background:rgba(78,205,196,.08); flex-direction:column; }
+  .card-create .plus { font-size:3rem; color:#4ecdc4; }
+
+  .nav-btn {
+    position:absolute; top:50%; transform:translateY(-50%);
+    width:48px; height:48px; border-radius:50%; border:none;
+    background:rgba(255,255,255,.15); color:#fff; font-size:1.5rem;
+    cursor:pointer; backdrop-filter:blur(6px); transition:.2s; z-index:3;
+  }
+  .nav-btn:hover { background:#ffd700; color:#000; }
+  .nav-btn.prev { left:5px; } .nav-btn.next { right:5px; }
+
+  /* Модалка */
+  .modal {
+    position:fixed; inset:0; background:rgba(0,0,0,.85);
+    display:none; align-items:center; justify-content:center;
+    z-index:100; padding:20px; backdrop-filter:blur(4px);
+  }
+  .modal.active { display:flex; }
+
+  .editor {
+    background:#1a2a38; border-radius:22px; max-width:720px; width:100%;
+    max-height:94vh; overflow-y:auto; padding:28px; position:relative;
+    border:1px solid rgba(255,255,255,.1);
+  }
+  .close-btn {
+    position:absolute; top:14px; right:18px; background:none; border:none;
+    color:#fff; font-size:1.8rem; cursor:pointer; opacity:.7; z-index:5;
+  }
+  .close-btn:hover { opacity:1; color:#ff6b6b; }
+
+  /* Превью */
+  .preview {
+    border-radius:16px; position:relative;
+    margin:0 auto 20px; overflow:hidden;
+    transition:aspect-ratio .3s;
+    background-size:cover; background-position:center;
+    border:1px solid rgba(255,255,255,.1);
+    touch-action:none; user-select:none;
+    width:100%; max-width:480px;
+    aspect-ratio: 3 / 4;
+    height:auto;
+  }
+  .preview .shade { position:absolute; inset:0; pointer-events:none; }
+  
+  .drag-item {
+    position:absolute; cursor:grab; padding:6px 10px; border-radius:8px;
+    transition:outline .15s, background .15s;
+    text-align:center; line-height:1.4;
+    transform:translate(-50%,-50%);
+    display:flex; align-items:center; justify-content:center;
+  }
+  .drag-item.fixed { cursor: default; }
+  .drag-item:not(.fixed):hover {
+    outline:2px dashed rgba(78,205,196,.8);
+    background:rgba(78,205,196,.08);
+  }
+  .drag-item.dragging {
+    cursor:grabbing; outline:2px solid #4ecdc4;
+    background:rgba(78,205,196,.15); transition:none;
+  }
+  .preview .drag-item .big-emoji { font-size:4rem; line-height:1; display:block; font-family: var(--emoji-font); }
+  .preview .drag-item .big-img { max-width:120px; max-height:120px; display:block; object-fit:contain; }
+
+  .del-icon {
+    position:absolute; top:-8px; right:-8px;
+    width:22px; height:22px; border-radius:50%;
+    background:#ff6b6b; color:#fff; border:none;
+    font-size:14px; font-weight:bold; cursor:pointer;
+    display:none; align-items:center; justify-content:center;
+    box-shadow:0 2px 6px rgba(0,0,0,.4); z-index:10;
+  }
+  .drag-item:hover .del-icon { display:flex; }
+  .drag-item.fixed .del-icon { display:none !important; }
+
+  .preview-hint {
+    position:absolute; bottom:8px; left:50%; transform:translateX(-50%);
+    font-size:.75rem; color:rgba(255,255,255,.6);
+    background:rgba(0,0,0,.5); padding:4px 12px; border-radius:20px;
+    pointer-events:none; white-space:nowrap;
+  }
+
+  /* Вкладки */
+  .tabs { display:flex; gap:8px; margin-bottom:16px; flex-wrap:wrap; }
+  .tab {
+    padding:10px 16px; border-radius:10px; border:1px solid rgba(255,255,255,.15);
+    background:rgba(255,255,255,.05); color:#fff; cursor:pointer;
+    font-size:.9rem; transition:.2s;
+  }
+  .tab.active { background:#4ecdc4; color:#0f2027; font-weight:700; border-color:#4ecdc4; }
+  .panel { display:none; }
+  .panel.active { display:block; }
+
+  /* Поля */
+  .field { margin-bottom:16px; }
+  .field label { display:block; margin-bottom:6px; color:#a8c0d0; font-size:.9rem; }
+  .field input[type=text], .field textarea {
+    width:100%; padding:12px 14px; border-radius:10px;
+    border:1px solid rgba(255,255,255,.15);
+    background:rgba(255,255,255,.06); color:#fff; font-size:1rem;
+    font-family:inherit; resize:vertical;
+  }
+  .field textarea { min-height:90px; }
+  .field input:focus, .field textarea:focus { outline:none; border-color:#4ecdc4; }
+
+  .range-row { display:flex; align-items:center; gap:12px; }
+  .range-row input[type=range] { flex:1; accent-color:#4ecdc4; }
+  .range-row .val { min-width:48px; text-align:right; font-variant-numeric:tabular-nums; color:#4ecdc4; font-weight:700; }
+
+  .color-row { display:flex; gap:10px; flex-wrap:wrap; }
+  .color-dot {
+    width:38px; height:38px; border-radius:50%; cursor:pointer;
+    border:3px solid transparent; transition:.2s;
+  }
+  .color-dot.active { border-color:#fff; transform:scale(1.12); }
+
+  .align-row { display:flex; gap:8px; flex-wrap:wrap; }
+  .align-btn {
+    flex:1; min-width:90px; padding:10px; border-radius:10px;
+    border:1px solid rgba(255,255,255,.15);
+    background:rgba(255,255,255,.05); color:#fff; cursor:pointer; transition:.2s;
+  }
+  .align-btn.active { background:#4ecdc4; color:#0f2027; border-color:#4ecdc4; }
+
+  /* Выбор шрифта */
+  .font-row { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .font-btn {
+    padding:12px; border-radius:10px; border:1px solid rgba(255,255,255,.15);
+    background:rgba(255,255,255,.05); color:#fff; cursor:pointer; transition:.2s;
+    font-size:1.1rem; text-align:center;
+  }
+  .font-btn:hover { background:rgba(255,255,255,.1); }
+  .font-btn.active { background:#4ecdc4; color:#0f2027; border-color:#4ecdc4; }
+
+  /* Загрузка и вставка */
+  .upload-box {
+    border:2px dashed #4ecdc4; border-radius:14px; padding:20px;
+    text-align:center; cursor:pointer; transition:.2s;
+    background:rgba(78,205,196,.06);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+  }
+  .upload-box:hover { background:rgba(78,205,196,.12); }
+  .upload-box .icon { font-size:2.5rem; margin-bottom:8px; font-family: var(--emoji-font); }
+  .upload-box p { color:#a8c0d0; font-size:.9rem; }
+  .upload-box input { display:none; }
+  
+  .paste-btn {
+    width: 100%;
+    padding: 12px;
+    margin-top: 10px;
+    background: rgba(255,255,255,0.1);
+    border: 1px solid rgba(255,255,255,0.2);
+    border-radius: 10px;
+    color: #fff;
+    cursor: pointer;
+    font-size: 0.9rem;
+    transition: 0.2s;
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+  }
+  .paste-btn:hover { background: rgba(255,255,255,0.2); }
+
+  /* Сетка эмодзи */
+  .emoji-search {
+    width:100%; padding:10px 14px; border-radius:10px;
+    border:1px solid rgba(255,255,255,.15);
+    background:rgba(255,255,255,.06); color:#fff; font-size:.95rem;
+    margin-bottom:12px;
+  }
+  .emoji-search:focus { outline:none; border-color:#4ecdc4; }
+
+  .emoji-grid {
+    display:grid; grid-template-columns:repeat(auto-fill, minmax(54px,1fr));
+    gap:8px; max-height:240px; overflow-y:auto;
+    padding:8px; background:rgba(0,0,0,.2); border-radius:12px;
+  }
+  .emoji-item {
+    display:flex; align-items:center; justify-content:center;
+    padding:8px; cursor:pointer; border-radius:10px; transition:.15s;
+    background:rgba(255,255,255,.04);
+    font-size: 2rem;
+    font-family: var(--emoji-font);
+  }
+  .emoji-item:hover { background:rgba(78,205,196,.25); transform:scale(1.1); }
+
+  .reset-btn {
+    width:100%; padding:12px; border-radius:10px; margin-bottom:8px;
+    border:1px solid rgba(255,255,255,.2);
+    background:rgba(255,255,255,.05); color:#fff; cursor:pointer;
+    font-size:.9rem; transition:.2s;
+  }
+  .reset-btn:hover { background:rgba(255,255,255,.12); }
+
+  .send-btn {
+    width:100%; padding:16px; border:none; border-radius:12px;
+    background:linear-gradient(90deg,#ffd700,#ff9f43); color:#1a2a38;
+    font-size:1.1rem; font-weight:700; cursor:pointer; margin-top:10px;
+    transition:.2s;
+  }
+  .send-btn:hover { transform:translateY(-2px); box-shadow:0 8px 25px rgba(255,215,0,.4); }
+
+  /* Результат */
+  .result-box {
+    display:none; margin-top:20px; padding:20px;
+    background:rgba(78,205,196,.12); border:1px solid #4ecdc4; border-radius:14px;
+  }
+  .result-box.active { display:block; }
+  .result-box p { margin-bottom:12px; font-size:.95rem; color:#a8c0d0; }
+  .result-box .warn { color:#ffb74d; font-size:.85rem; margin-top:8px; }
+  .link-row { display:flex; gap:8px; }
+  .link-row input {
+    flex:1; padding:12px; border-radius:10px; border:1px solid rgba(255,255,255,.15);
+    background:rgba(0,0,0,.3); color:#4ecdc4; font-size:.85rem;
+  }
+  .copy-btn {
+    padding:12px 18px; border:none; border-radius:10px;
+    background:#4ecdc4; color:#0f2027; font-weight:700; cursor:pointer; transition:.2s;
+  }
+  .copy-btn:hover { background:#3ab7af; }
+
+  /* Получатель */
+  .receiver {
+    position:fixed; inset:0; z-index:150; display:none;
+    align-items:center; justify-content:center; padding:20px;
+    background:linear-gradient(135deg,#0f2027,#203a43,#2c5364);
+    overflow-y:auto;
+  }
+  .receiver.active { display:flex; }
+
+  .card-view {
+    max-width:640px; width:100%; border-radius:24px; overflow:hidden;
+    box-shadow:0 20px 60px rgba(0,0,0,.5);
+    animation:pop .6s cubic-bezier(.34,1.56,.64,1);
+    position:relative;
+    background-size:cover; background-position:center;
+    aspect-ratio: 3 / 4;
+  }
+  @keyframes pop { from { transform:scale(.7); opacity:0; } to { transform:scale(1); opacity:1; } }
+  .card-view .shade { position:absolute; inset:0; }
+  
+  .abs-item {
+    position:absolute; padding:6px 10px; white-space:pre-wrap;
+    word-wrap:break-word; line-height:1.4; text-align:center;
+    transform:translate(-50%,-50%);
+  }
+  .card-view .abs-item .big-emoji { font-size:5rem; line-height:1.2; display:block; font-family: var(--emoji-font); }
+  .card-view .abs-item .big-img { max-width:150px; max-height:150px; display:block; object-fit:contain; }
+  .card-view .abs-item .msg { white-space:pre-wrap; }
+
+  /* Замок */
+  .locked {
+    text-align:center; max-width:500px; padding:40px;
+    background:rgba(255,255,255,.06); border-radius:24px;
+    border:1px solid rgba(255,255,255,.1);
+  }
+  .locked .lock-icon { 
+    font-size:6rem; line-height:1.1; margin-bottom:20px; 
+    font-family: var(--emoji-font);
+    animation: pulse 2s infinite, bounceIn 0.8s;
+    display: inline-block;
+  }
+  @keyframes pulse { 0%,100%{transform:scale(1);} 50%{transform:scale(1.1);} }
+  @keyframes bounceIn {
+    0% { transform: scale(0); opacity: 0; }
+    50% { transform: scale(1.2); }
+    100% { transform: scale(1); opacity: 1; }
+  }
+  
+  .locked h2 { font-size:1.8rem; margin-bottom:14px; font-family: var(--font-christmas); }
+  .locked p { color:#a8c0d0; line-height:1.6; margin-bottom:8px; }
+  .locked .greeting { font-size: 1.2rem; color: #ffd700; margin-bottom: 16px; font-weight: 600; }
+  .locked .date-badge {
+    display:inline-block; margin-top:16px; padding:10px 24px;
+    background:linear-gradient(90deg,#ffd700,#ff9f43); color:#1a2a38;
+    border-radius:30px; font-weight:800; font-size:1.2rem;
+    font-family: var(--font-pacifico);
+  }
+  .locked .unlock-time {
+    margin-top: 16px;
+    padding: 12px;
+    background: rgba(255, 215, 0, 0.1);
+    border-radius: 12px;
+    border: 1px solid rgba(255, 215, 0, 0.3);
+    font-size: 0.9rem;
+    line-height: 1.6;
+  }
+  .locked .unlock-time b { color: #ffd700; }
+  .locked .status-line { margin-top:20px; font-size:.85rem; color:#a8c0d0; opacity:.7; line-height: 1.6; }
+  .locked .from-sender { margin-top: 24px; font-size: 1.1rem; color: #4ecdc4; font-style: italic; font-family: var(--font-marck); }
+
+  .toast {
+    position:fixed; bottom:30px; left:50%;
+    transform:translateX(-50%) translateY(150px);
+    background:#4ecdc4; color:#0f2027; padding:16px 28px;
+    border-radius:12px; font-weight:600; transition:.4s; z-index:200;
+    box-shadow:0 10px 30px rgba(0,0,0,.4);
+  }
+  .toast.show { transform:translateX(-50%) translateY(0); }
+
+  @media (max-width:600px) {
+    .carousel-wrap { padding:0 45px; }
+    .card { flex:0 0 220px; height:300px; }
+    .card .emoji { font-size:4rem; }
+    header h1 { font-size:1.8rem; }
+    .editor { padding:20px; }
+    .card-view .abs-item .big-emoji { font-size:3.5rem; }
+    .preview .drag-item .big-emoji { font-size:3rem; }
+    .preview .drag-item .big-img { max-width:80px; max-height:80px; }
+    .card-view .abs-item .big-img { max-width:100px; max-height:100px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="clocks">
+  <div class="clock" id="clockEkb">
+    <div class="city">Екатеринбург</div>
+    <div class="time" id="timeEkb">--:--:--</div>
+    <div class="date" id="dateEkb">--</div>
+  </div>
+  <div class="clock" id="clockMsk">
+    <div class="city">Москва</div>
+    <div class="time" id="timeMsk">--:--:--</div>
+    <div class="date" id="dateMsk">--</div>
+  </div>
+</div>
+
+<header>
+  <h1>Новогодние открытки</h1>
+  <p>Готовый шаблон — просто добавь текст. «С нуля» — полный редактор.</p>
+</header>
+
+<div class="carousel-wrap">
+  <button class="nav-btn prev" onclick="scrollCarousel(-1)">‹</button>
+  <div class="carousel" id="carousel"></div>
+  <button class="nav-btn next" onclick="scrollCarousel(1)">›</button>
+</div>
+
+<div class="modal" id="modal">
+  <div class="editor">
+    <button class="close-btn" onclick="closeEditor()">×</button>
+
+    <div class="preview" id="preview">
+      <div class="shade" id="previewShade"></div>
+      <div id="iconsContainer"></div>
+
+      <div class="drag-item" id="dragText"
+           style="left:50%;top:70%;">
+        <span id="previewText">Твой текст...</span>
+      </div>
+
+      <div class="preview-hint" id="previewHint">Двигай элементы. Клик по × чтобы удалить.</div>
+    </div>
+
+    <div class="tabs" id="tabs">
+      <div class="tab active" data-tab="bg" onclick="switchTab('bg')">Фон</div>
+      <div class="tab" data-tab="emoji" onclick="switchTab('emoji')">Элементы</div>
+      <div class="tab" data-tab="text" onclick="switchTab('text')">Текст</div>
+      <div class="tab" data-tab="names" onclick="switchTab('names')">Имена</div>
+    </div>
+
+    <!-- ФОН -->
+    <div class="panel active" id="panel-bg">
+      <div class="field">
+        <label>Фоновая картинка</label>
+        <div class="upload-box">
+          <label for="imageInput" style="cursor:pointer; display:block; width:100%;">
+            <div class="icon">📤</div>
+            <p>Нажми, чтобы загрузить с диска<br><small>Формат открытки подстроится под фото</small></p>
+            <input type="file" id="imageInput" accept="image/*">
+          </label>
+          <button class="paste-btn" onclick="pasteFromClipboard('bg')">
+            📋 Вставить из буфера (Ctrl+V)
+          </button>
+        </div>
+      </div>
+      <div class="field">
+        <label>Или готовый градиент</label>
+        <div class="color-row" id="colorRow"></div>
+      </div>
+    </div>
+
+    <!-- ЭЛЕМЕНТЫ -->
+    <div class="panel" id="panel-emoji">
+      <div class="field" style="margin-bottom:20px;">
+        <label>Своя картинка-стикер</label>
+        <div class="upload-box">
+          <label for="stickerInput" style="cursor:pointer; display:block; width:100%;">
+            <div class="icon">🖼️</div>
+            <p>Нажми, чтобы добавить картинку с диска<br><small>Её можно будет двигать по открытке</small></p>
+            <input type="file" id="stickerInput" accept="image/*">
+          </label>
+          <button class="paste-btn" onclick="pasteFromClipboard('sticker')">
+            📋 Вставить из буфера (Ctrl+V)
+          </button>
+        </div>
+      </div>
+
+      <input type="text" class="emoji-search" id="emojiSearch" placeholder="Поиск эмодзи (ёлка, снег, подарок...)">
+      <div class="emoji-grid" id="emojiGrid"></div>
+      <p style="margin-top:10px;font-size:.8rem;color:#a8c0d0">Клик — добавит новый элемент на открытку.</p>
+    </div>
+
+    <!-- ТЕКСТ -->
+    <div class="panel" id="panel-text">
+      <div class="field">
+        <label>Шрифт</label>
+        <div class="font-row" id="fontRow">
+          <button class="font-btn active" data-font="var(--font-christmas)" style="font-family: var(--font-christmas);">Ёлочка</button>
+          <button class="font-btn" data-font="var(--font-pacifico)" style="font-family: var(--font-pacifico);">Снежок</button>
+          <button class="font-btn" data-font="var(--font-lobster)" style="font-family: var(--font-lobster);">Праздник</button>
+          <button class="font-btn" data-font="var(--font-marck)" style="font-family: var(--font-marck);">Письмо</button>
+        </div>
+      </div>
+      <div class="field">
+        <label>Текст открытки</label>
+        <textarea id="textInput" placeholder="Напиши тёплые слова..."></textarea>
+      </div>
+      <div class="field">
+        <label>Размер текста</label>
+        <div class="range-row">
+          <input type="range" id="fontSize" min="14" max="40" value="20">
+          <span class="val" id="fontSizeVal">20px</span>
+        </div>
+      </div>
+      <div class="field">
+        <label>Цвет текста</label>
+        <div class="color-row" id="textColorRow"></div>
+      </div>
+      <div class="field">
+        <label>Выравнивание</label>
+        <div class="align-row">
+          <button class="align-btn active" data-align="center" onclick="setAlign('center')">По центру</button>
+          <button class="align-btn" data-align="left" onclick="setAlign('left')">Слева</button>
+          <button class="align-btn" data-align="right" onclick="setAlign('right')">Справа</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ИМЕНА -->
+    <div class="panel" id="panel-names">
+      <div class="field">
+        <label>Имя получателя</label>
+        <input type="text" id="recipientInput" placeholder="Например: Аня">
+      </div>
+      <div class="field">
+        <label>Имя отправителя</label>
+        <input type="text" id="senderInput" placeholder="Как тебя зовут?">
+      </div>
+    </div>
+
+    <button class="reset-btn" id="resetBtn" onclick="resetPositions()">Вернуть всё в центр</button>
+    <button class="send-btn" onclick="generateLink()">Создать защищённую ссылку</button>
+
+    <div class="result-box" id="resultBox">
+      <p>Готово! Отправь ссылку получателю.</p>
+      <div class="link-row">
+        <input type="text" id="linkOutput" readonly>
+        <button class="copy-btn" onclick="copyLink()">Копировать</button>
+      </div>
+      <div class="warn" id="linkWarn" style="display:none"></div>
+    </div>
+  </div>
+</div>
+
+<div class="receiver" id="receiver"></div>
+<div class="toast" id="toast">Готово!</div>
+
+<script>
+/* ============================================================
+   1. ДАННЫЕ
+   ============================================================ */
+const CARDS = [
+  { emoji:'🎄', bg:'linear-gradient(135deg,#0f5132,#198754)' },
+  { emoji:'🎅', bg:'linear-gradient(135deg,#7b1e1e,#c0392b)' },
+  { emoji:'⛄', bg:'linear-gradient(135deg,#1e3c72,#2a5298)' },
+  { emoji:'🦌', bg:'linear-gradient(135deg,#5d4037,#8d6e63)' },
+  { emoji:'🕯️', bg:'linear-gradient(135deg,#4a148c,#7b1fa2)' },
+  { emoji:'🎁', bg:'linear-gradient(135deg,#b71c1c,#e53935)' },
+  { emoji:'❄️', bg:'linear-gradient(135deg,#0288d1,#4fc3f7)' },
+  { emoji:'🔔', bg:'linear-gradient(135deg,#f9a825,#fbc02d)' },
+  { emoji:'🌟', bg:'linear-gradient(135deg,#283593,#3949ab)' },
+  { emoji:'🧸', bg:'linear-gradient(135deg,#6d4c41,#a1887f)' },
+  { emoji:'🍾', bg:'linear-gradient(135deg,#004d40,#00796b)' },
+  { emoji:'🎆', bg:'linear-gradient(135deg,#311b92,#512da8)' },
+  { emoji:'🕊️', bg:'linear-gradient(135deg,#006064,#00838f)' },
+  { emoji:'🍊', bg:'linear-gradient(135deg,#e65100,#fb8c00)' },
+  { emoji:'🧦', bg:'linear-gradient(135deg,#880e4f,#c2185b)' },
+  { emoji:'🌲', bg:'linear-gradient(135deg,#1b5e20,#43a047)' },
+  { emoji:'🐧', bg:'linear-gradient(135deg,#01579b,#0277bd)' },
+  { emoji:'🧣', bg:'linear-gradient(135deg,#4e342e,#795548)' },
+  { emoji:'🍪', bg:'linear-gradient(135deg,#bf360c,#e64a19)' },
+  { emoji:'🌠', bg:'linear-gradient(135deg,#1a237e,#303f9f)' },
+  { emoji:'🎊', bg:'linear-gradient(135deg,#ad1457,#e91e63)' },
+  { emoji:'🍷', bg:'linear-gradient(135deg,#37474f,#546e7a)' },
+  { emoji:'🎿', bg:'linear-gradient(135deg,#0097a7,#00bcd4)' },
+  { emoji:'🎉', bg:'linear-gradient(135deg,#ef6c00,#f57c00)' },
+];
+
+const COLORS = [
+  'linear-gradient(135deg,#0f5132,#198754)',
+  'linear-gradient(135deg,#7b1e1e,#c0392b)',
+  'linear-gradient(135deg,#1e3c72,#2a5298)',
+  'linear-gradient(135deg,#4a148c,#7b1fa2)',
+  'linear-gradient(135deg,#b71c1c,#e53935)',
+  'linear-gradient(135deg,#0288d1,#4fc3f7)',
+  'linear-gradient(135deg,#f9a825,#fbc02d)',
+  'linear-gradient(135deg,#283593,#3949ab)',
+  'linear-gradient(135deg,#004d40,#00796b)',
+  'linear-gradient(135deg,#e65100,#fb8c00)',
+  'linear-gradient(135deg,#880e4f,#c2185b)',
+  'linear-gradient(135deg,#1b5e20,#43a047)',
+];
+
+const TEXT_COLORS = ['#ffffff','#ffd700','#4ecdc4','#ff6b6b','#ff9f43','#e0e0e0','#000000','#b71c1c'];
+
+const EMOJI_LIST = [
+  '🎄','🎅','🤶','🧑‍🎄','⛄','❄️','🌨️','🌲','🌿','🍀','🧦','🧤','🧣','🎁','🔔','🕯️','🎀','🎉','🎊',
+  '🎆','🎇','✨','🌟','⭐','💫','🌠','🧸','🍾','🥂','🍷','🍪','🍰','🥧','🍊','🍎','🥜','🌰','🐧','🦌',
+  '🥶','🧊','🌬️','☃️','🏔️','🏂','⛷️','🛷','🎿','⛸️','🌫️',
+  '😀','😃','😄','😁','😊','😇','🙂','😉','😍','🥰','😘','🤗','🤩','😎','🥳','🤠','🧐','🤓','😴',
+  '👋','🤚','✋','🖐️','👌','✌️','🤞','🤟','🤘','🤙','👍','👎','✊',
+  '🙏','👏','🙌','🤝','💪','❤️','🧡','💛','💚','💙','💜','🖤','🤍','💔','💕','💞','💓','💗','💖',
+  '🌸','🌺','🌻','🌹','🌷','🌼','🌳','🍁','🍂','🍃','🌱',
+  '🐶','🐱','🐭','🐹','🐰','🦊','🐻','🐼','🐨','🐯','🦁','🐮','🐷','🐸','🐵','🐔','🐦','🦆','🦉','🦄','🐝','🦋',
+  '🍕','🍔','🍟','🌭','🍝','🍜','🍣','🍦','🍩','🎂','🧁','🍫','🍬','🍭',
+  '💎','👑','🏆','🥇','🎯','🎮','🎲','🎭','🎨','🎬','📸','📷','💡','📚','📝','✏️','📌','🔮','🎈'
+];
+
+/* ============================================================
+   2. КАРУСЕЛЬ
+   ============================================================ */
+const carousel = document.getElementById('carousel');
+function renderCards() {
+  carousel.innerHTML = '';
+  CARDS.forEach((card,i) => {
+    const el = document.createElement('div');
+    el.className = 'card';
+    el.style.background = card.bg;
+    el.innerHTML = `<div><div class="emoji">${card.emoji}</div></div>`;
+    el.onclick = () => openEditor(i);
+    carousel.appendChild(el);
+  });
+  const createEl = document.createElement('div');
+  createEl.className = 'card card-create';
+  createEl.style.background = 'rgba(255,255,255,0.03)';
+  createEl.innerHTML = `<div><div class="plus">＋</div><div class="title">Создать с нуля</div></div>`;
+  createEl.onclick = () => openEditor(-1);
+  carousel.appendChild(createEl);
+}
+renderCards();
+
+function scrollCarousel(dir) {
+  carousel.scrollBy({ left: dir*300, behavior:'smooth' });
+}
+
+/* ============================================================
+   3. ЧАСЫ
+   ============================================================ */
+function updateClocks() {
+  const now = new Date();
+  const ekb = new Date(now.getTime() + (5*60 + now.getTimezoneOffset())*60000);
+  const msk = new Date(now.getTime() + (3*60 + now.getTimezoneOffset())*60000);
+  const fmtTime = d => d.toLocaleTimeString('ru-RU', { hour12:false });
+  const fmtDate = d => d.toLocaleDateString('ru-RU', { day:'2-digit', month:'2-digit', year:'numeric' });
+  document.getElementById('timeEkb').textContent = fmtTime(ekb);
+  document.getElementById('dateEkb').textContent = fmtDate(ekb);
+  document.getElementById('timeMsk').textContent = fmtTime(msk);
+  document.getElementById('dateMsk').textContent = fmtDate(msk);
+  document.getElementById('clockEkb').classList.toggle('dec31', ekb.getDate()===31 && ekb.getMonth()===11);
+  document.getElementById('clockMsk').classList.toggle('dec31', msk.getDate()===31 && msk.getMonth()===11);
+}
+updateClocks();
+setInterval(updateClocks, 1000);
+
+/* ============================================================
+   4. СОСТОЯНИЕ
+   ============================================================ */
+const state = {
+  mode: 'template',
+  icons: [], // { id, type: 'emoji'|'image', value, x, y }
+  bg: CARDS[0].bg,
+  imageData: null,
+  aspect: '3/4',
+  text: '',
+  fontSize: 20,
+  textColor: '#ffffff',
+  textFont: 'var(--font-christmas)', // Шрифт по умолчанию
+  align: 'center',
+  recipient: '',
+  sender: '',
+  textPos:  { x: 50, y: 70 },
+};
+
+const modal = document.getElementById('modal');
+const preview = document.getElementById('preview');
+const iconsContainer = document.getElementById('iconsContainer');
+const previewText = document.getElementById('previewText');
+const dragText = document.getElementById('dragText');
+const textInput = document.getElementById('textInput');
+const colorRow = document.getElementById('colorRow');
+const textColorRow = document.getElementById('textColorRow');
+const resultBox = document.getElementById('resultBox');
+const linkOutput = document.getElementById('linkOutput');
+const previewHint = document.getElementById('previewHint');
+const resetBtn = document.getElementById('resetBtn');
+
+let activeTab = 'bg';
+
+function switchTab(name) {
+  activeTab = name;
+  document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.dataset.tab === name));
+  document.querySelectorAll('.panel').forEach(p => p.classList.toggle('active', p.id === 'panel-' + name));
+}
+
+// Выбор шрифта
+document.querySelectorAll('.font-btn').forEach(btn => {
+  btn.onclick = () => {
+    document.querySelectorAll('.font-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    state.textFont = btn.dataset.font;
+    updatePreview();
+  };
+});
+
+function renderColors() {
+  colorRow.innerHTML = '';
+  COLORS.forEach(c => {
+    const dot = document.createElement('div');
+    dot.className = 'color-dot' + (c === state.bg && !state.imageData ? ' active' : '');
+    dot.style.background = c;
+    dot.onclick = () => {
+      state.imageData = null;
+      state.bg = c;
+      state.aspect = '3/4';
+      applyAspect();
+      updatePreview();
+      renderColors();
+    };
+    colorRow.appendChild(dot);
+  });
+}
+
+function renderTextColors() {
+  textColorRow.innerHTML = '';
+  TEXT_COLORS.forEach(c => {
+    const dot = document.createElement('div');
+    dot.className = 'color-dot' + (c === state.textColor ? ' active' : '');
+    dot.style.background = c;
+    dot.style.borderColor = c === '#000000' ? '#555' : 'transparent';
+    dot.onclick = () => { state.textColor = c; updatePreview(); renderTextColors(); };
+    textColorRow.appendChild(dot);
+  });
+}
+
+/* ============================================================
+   5. ДОБАВЛЕНИЕ / УДАЛЕНИЕ ЭЛЕМЕНТОВ
+   ============================================================ */
+function addIconItem(type, value) {
+  const id = 'icon_' + Date.now() + '_' + Math.random().toString(36).substr(2,5);
+  const offset = state.icons.length * 5;
+  const item = {
+    id,
+    type, // 'emoji' | 'image'
+    value,
+    x: 50 + (offset % 20) - 10,
+    y: 30 + (offset % 20) - 10
+  };
+  state.icons.push(item);
+  renderIcons();
+}
+
+function removeIconItem(id) {
+  state.icons = state.icons.filter(i => i.id !== id);
+  renderIcons();
+}
+
+function renderIcons() {
+  iconsContainer.innerHTML = '';
+  
+  state.icons.forEach(item => {
+    const el = document.createElement('div');
+    el.className = 'drag-item';
+    el.id = item.id;
+    el.style.left = item.x + '%';
+    el.style.top = item.y + '%';
+    
+    if (state.mode === 'template') {
+      el.classList.add('fixed');
+    }
+
+    if (item.type === 'image') {
+      el.innerHTML = `<img src="${item.value}" class="big-img" draggable="false">`;
+    } else {
+      el.innerHTML = `<div class="big-emoji">${item.value}</div>`;
+    }
+
+    if (state.mode === 'custom') {
+      const delBtn = document.createElement('button');
+      delBtn.className = 'del-icon';
+      delBtn.innerHTML = '×';
+      delBtn.onclick = (e) => {
+        e.stopPropagation();
+        removeIconItem(item.id);
+      };
+      el.appendChild(delBtn);
+    }
+
+    makeDraggable(el, (x, y) => {
+      item.x = x;
+      item.y = y;
+    });
+
+    iconsContainer.appendChild(el);
+  });
+}
+
+/* ============================================================
+   6. ПЕРЕТАСКИВАНИЕ
+   ============================================================ */
+function makeDraggable(el, setPos) {
+  let dragging = false;
+  let rect = null;
+
+  const start = (cx, cy) => {
+    if (state.mode === 'template') return;
+    dragging = true;
+    rect = preview.getBoundingClientRect();
+    el.classList.add('dragging');
+    move(cx, cy);
+  };
+  const move = (cx, cy) => {
+    if (!dragging) return;
+    let x = ((cx - rect.left) / rect.width) * 100;
+    let y = ((cy - rect.top) / rect.height) * 100;
+    x = Math.max(5, Math.min(95, x));
+    y = Math.max(5, Math.min(95, y));
+    setPos(x, y);
+    el.style.left = x + '%';
+    el.style.top = y + '%';
+  };
+  const end = () => { 
+    if (!dragging) return;
+    dragging = false; 
+    el.classList.remove('dragging'); 
+  };
+
+  el.addEventListener('mousedown', e => { 
+    if (state.mode === 'template') return; 
+    if (e.target.classList.contains('del-icon')) return;
+    e.preventDefault(); 
+    start(e.clientX, e.clientY); 
+  });
+  window.addEventListener('mousemove', e => move(e.clientX, e.clientY));
+  window.addEventListener('mouseup', end);
+
+  el.addEventListener('touchstart', e => {
+    if (state.mode === 'template') return;
+    if (e.target.classList.contains('del-icon')) return;
+    if (e.touches.length !== 1) return;
+    start(e.touches[0].clientX, e.touches[0].clientY);
+  }, { passive: true });
+  window.addEventListener('touchmove', e => {
+    if (!dragging || e.touches.length !== 1) return;
+    e.preventDefault();
+    move(e.touches[0].clientX, e.touches[0].clientY);
+  }, { passive: false });
+  window.addEventListener('touchend', end);
+  el.addEventListener('dragstart', e => e.preventDefault());
+}
+
+makeDraggable(dragText, (x,y) => { state.textPos = { x, y }; });
+
+/* ============================================================
+   7. ФОРМАТ
+   ============================================================ */
+function applyAspect() {
+  preview.style.aspectRatio = state.aspect;
+}
+function detectAspect(imgW, imgH) {
+  const ratio = imgW / imgH;
+  if (ratio > 1.6)      return '16/9';
+  else if (ratio > 1.15) return '4/3';
+  else if (ratio > 0.87) return '1/1';
+  else if (ratio > 0.62) return '3/4';
+  else                   return '9/16';
+}
+
+/* ============================================================
+   8. КАРТИНКИ (Фон и Стикеры)
+   ============================================================ */
+document.getElementById('imageInput').addEventListener('change', async (e) => {
+  const file = e.target.files[0];
+  if (!file) return;
+  processBgImage(file);
+});
+
+document.getElementById('stickerInput').addEventListener('change', async (e) => {
+  const file = e.target.files[0];
+  if (!file) return;
+  processStickerImage(file);
+  e.target.value = '';
+});
+
+async function processBgImage(file) {
+  try {
+    const { dataUrl, width, height } = await compressImage(file, 1000, 0.8);
+    state.imageData = dataUrl;
+    state.aspect = detectAspect(width, height);
+    applyAspect();
+    
+    state.textPos = { x: 50, y: 80 };
+    dragText.style.left = '50%'; dragText.style.top = '80%';
+    
+    updatePreview();
+    renderColors();
+    showToast('Формат подстроен под фото: ' + state.aspect, '#4ecdc4');
+  } catch (err) {
+    console.error(err);
+    showToast('Не удалось загрузить картинку', '#ff6b6b');
+  }
+}
+
+async function processStickerImage(file) {
+  try {
+    const { dataUrl } = await compressImage(file, 400, 0.7);
+    addIconItem('image', dataUrl);
+    showToast('Картинка добавлена!', '#4ecdc4');
+  } catch (err) {
+    console.error(err);
+    showToast('Ошибка при загрузке картинки', '#ff6b6b');
+  }
+}
+
+// ВСТАВКА ИЗ БУФЕРА
+async function pasteFromClipboard(target) {
+  try {
+    const items = await navigator.clipboard.read();
+    let imageFound = false;
+
+    for (const item of items) {
+      const imageTypes = item.types.filter(t => t.startsWith('image/'));
+      if (imageTypes.length > 0) {
+        const blob = await item.getType(imageTypes[0]);
+        const file = new File([blob], "pasted.png", { type: imageTypes[0] });
+        
+        if (target === 'bg') {
+          await processBgImage(file);
+        } else {
+          await processStickerImage(file);
+        }
+        imageFound = true;
+        break;
+      }
+    }
+
+    if (!imageFound) {
+      showToast('В буфере нет картинки', '#ff6b6b');
+    }
+  } catch (err) {
+    console.error(err);
+    showToast('Нет доступа к буферу или браузер не поддерживает', '#ff6b6b');
+  }
+}
+
+// Глобальный перехват Ctrl+V
+window.addEventListener('paste', async (e) => {
+  if (!modal.classList.contains('active')) return;
+  
+  const items = (e.clipboardData || e.originalEvent.clipboardData).items;
+  for (const item of items) {
+    if (item.type.indexOf('image') === 0) {
+      const blob = item.getAsFile();
+      if (!blob) continue;
+      
+      if (activeTab === 'bg') {
+        await processBgImage(blob);
+      } else {
+        await processStickerImage(blob);
+      }
+      e.preventDefault();
+      break;
+    }
+  }
+});
+
+function compressImage(file, maxSide, quality) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        let w = img.width, h = img.height;
+        if (Math.max(w, h) > maxSide) {
+          const k = maxSide / Math.max(w, h);
+          w = Math.round(w * k); h = Math.round(h * k);
+        }
+        const canvas = document.createElement('canvas');
+        canvas.width = w; canvas.height = h;
+        const ctx = canvas.getContext('2d');
+        const isPng = file.type === 'image/png';
+        if (!isPng) {
+          ctx.fillStyle = '#fff';
+          ctx.fillRect(0, 0, w, h);
+        }
+        ctx.drawImage(img, 0, 0, w, h);
+        
+        const mime = isPng && maxSide <= 500 ? 'image/png' : 'image/jpeg';
+        resolve({ dataUrl: canvas.toDataURL(mime, quality), width: w, height: h });
+      };
+      img.onerror = reject;
+      img.src = reader.result;
+    };
+    reader.onerror = reject;
+    reader.readAsDataURL(file);
+  });
+}
+
+/* ============================================================
+   9. ТЕКСТ
+   ============================================================ */
+document.getElementById('fontSize').addEventListener('input', (e) => {
+  state.fontSize = parseInt(e.target.value);
+  document.getElementById('fontSizeVal').textContent = state.fontSize + 'px';
+  updatePreview();
+});
+
+function setAlign(a) {
+  state.align = a;
+  document.querySelectorAll('.align-btn').forEach(b => b.classList.toggle('active', b.dataset.align === a));
+  updatePreview();
+}
+
+textInput.addEventListener('input', () => {
+  state.text = textInput.value;
+  updatePreview();
+});
+
+function updatePreview() {
+  if (state.imageData) {
+    preview.style.background = `url(${state.imageData}) center/cover no-repeat`;
+    document.getElementById('previewShade').style.background = 'rgba(0,0,0,0.25)';
+  } else {
+    preview.style.background = state.bg;
+    preview.style.backgroundSize = 'cover';
+    document.getElementById('previewShade').style.background = 'transparent';
+  }
+
+  const t = state.text.trim();
+  previewText.textContent = t || 'Твой текст...';
+  previewText.style.opacity = t ? 1 : .5;
+  previewText.style.fontSize = state.fontSize + 'px';
+  previewText.style.color = state.textColor;
+  previewText.style.fontFamily = state.textFont;
+  previewText.style.textAlign = state.align;
+  
+  dragText.style.left = state.textPos.x + '%';
+  dragText.style.top  = state.textPos.y + '%';
+
+  renderIcons();
+}
+
+/* ============================================================
+   10. РЕЖИМ
+   ============================================================ */
+function setMode(mode) {
+  state.mode = mode;
+
+  if (mode === 'template') {
+    document.querySelectorAll('.tab').forEach(t => {
+      const show = t.dataset.tab === 'text' || t.dataset.tab === 'names';
+      t.style.display = show ? '' : 'none';
+    });
+    switchTab('text');
+    dragText.classList.add('fixed');
+    previewHint.style.display = 'none';
+    resetBtn.style.display = 'none';
+    state.textPos = { x: 50, y: 70 };
+    state.aspect = '3/4';
+    applyAspect();
+  } else {
+    document.querySelectorAll('.tab').forEach(t => { t.style.display = ''; });
+    switchTab('bg');
+    dragText.classList.remove('fixed');
+    previewHint.style.display = '';
+    resetBtn.style.display = '';
+  }
+  updatePreview();
+}
+
+function openEditor(index) {
+  resultBox.classList.remove('active');
+  document.getElementById('imageInput').value = '';
+  document.getElementById('stickerInput').value = '';
+
+  if (index === -1) {
+    state.bg = COLORS[0];
+    state.imageData = null;
+    state.aspect = '3/4';
+    state.text = '';
+    state.fontSize = 20;
+    state.textColor = '#ffffff';
+    state.textFont = 'var(--font-christmas)';
+    state.align = 'center';
+    state.recipient = '';
+    state.sender = '';
+    state.icons = [{ id: 'init', type: 'emoji', value: '✨', x: 50, y: 30 }];
+    state.textPos = { x: 50, y: 70 };
+    
+    textInput.value = '';
+    document.getElementById('recipientInput').value = '';
+    document.getElementById('senderInput').value = '';
+    document.getElementById('fontSize').value = 20;
+    document.getElementById('fontSizeVal').textContent = '20px';
+    setMode('custom');
+  } else {
+    const card = CARDS[index];
+    state.bg = card.bg;
+    state.imageData = null;
+    state.aspect = '3/4';
+    state.textFont = 'var(--font-christmas)';
+    state.icons = [{ id: 'tpl', type: 'emoji', value: card.emoji, x: 50, y: 30 }];
+    state.textPos = { x: 50, y: 70 };
+    setMode('template');
+  }
+
+  // Сброс кнопок шрифта
+  document.querySelectorAll('.font-btn').forEach(b => {
+    b.classList.toggle('active', b.dataset.font === state.textFont);
+  });
+
+  applyAspect();
+  renderColors();
+  renderTextColors();
+  renderEmojiPicker('');
+  document.querySelectorAll('.align-btn').forEach(b => b.classList.toggle('active', b.dataset.align === 'center'));
+  updatePreview();
+  modal.classList.add('active');
+}
+
+function closeEditor() { modal.classList.remove('active'); }
+
+function resetPositions() {
+  state.icons.forEach((item, idx) => {
+    item.x = 50 + (idx * 5);
+    item.y = 30 + (idx * 5);
+  });
+  state.textPos = { x: 50, y: 70 };
+  updatePreview();
+  showToast('Позиции сброшены', '#4ecdc4');
+}
+
+/* ============================================================
+   11. ПИКЕР ЭМОДЗИ
+   ============================================================ */
+const emojiGrid = document.getElementById('emojiGrid');
+const emojiSearch = document.getElementById('emojiSearch');
+
+function renderEmojiPicker(query) {
+  emojiGrid.innerHTML = '';
+  let filtered = EMOJI_LIST;
+  if (query.trim()) {
+    const q = query.toLowerCase();
+    const kw = {
+      'елка':['🎄','🌲','🌳'], 'ёлка':['🎄','🌲','🌳'], 'снег':['❄️','⛄','🌨️','☃️'],
+      'подарок':['🎁','🎀'], 'дед':['🎅'], 'мороз':['🎅','❄️','🥶'], 'звезда':['⭐','🌟','✨'],
+      'сердце':['❤️','💕','💖'], 'любовь':['❤️','💕','💖'], 'смех':['😀','😄','😁'],
+      'еда':['🍕','🍔','🍟','🍰','🍪'], 'животное':['🐶','🐱','🐻','🐼'], 'цветы':['🌸','🌺','🌻']
+    };
+    const found = Object.entries(kw).find(([k]) => q.includes(k));
+    if (found) filtered = found[1];
+  }
+
+  filtered.forEach(e => {
+    const el = document.createElement('div');
+    el.className = 'emoji-item';
+    el.textContent = e;
+    el.onclick = () => addIconItem('emoji', e);
+    emojiGrid.appendChild(el);
+  });
+}
+emojiSearch.addEventListener('input', (e) => renderEmojiPicker(e.target.value));
+
+/* ============================================================
+   12. ШИФРОВАНИЕ
+   ============================================================ */
+const SECRET = 'no-3R-moR0z-2025-x7';
+const DEC31_MARKER = '2025-12-31';
+
+function bufToB64(buf) {
+  const bytes = new Uint8Array(buf);
+  let bin = '';
+  for (let i=0;i<bytes.length;i++) bin += String.fromCharCode(bytes[i]);
+  return btoa(bin).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+}
+function b64ToBuf(b64) {
+  let s = b64.replace(/-/g,'+').replace(/_/g,'/');
+  while (s.length % 4) s += '=';
+  const bin = atob(s);
+  const bytes = new Uint8Array(bin.length);
+  for (let i=0;i<bin.length;i++) bytes[i] = bin.charCodeAt(i);
+  return bytes;
+}
+
+async function deriveKey(salt) {
+  const enc = new TextEncoder();
+  const baseKey = await crypto.subtle.importKey(
+    'raw', enc.encode(SECRET + DEC31_MARKER),
+    { name:'PBKDF2' }, false, ['deriveKey']
+  );
+  return crypto.subtle.deriveKey(
+    { name:'PBKDF2', salt, iterations:120000, hash:'SHA-256' },
+    baseKey, { name:'AES-GCM', length:256 }, false, ['encrypt','decrypt']
+  );
+}
+
+async function encryptPayload(obj) {
+  const enc = new TextEncoder();
+  const salt = crypto.getRandomValues(new Uint8Array(16));
+  const iv   = crypto.getRandomValues(new Uint8Array(12));
+  const key  = await deriveKey(salt);
+  const cipher = await crypto.subtle.encrypt({ name:'AES-GCM', iv }, key, enc.encode(JSON.stringify(obj)));
+  return { s: bufToB64(salt), i: bufToB64(iv), d: bufToB64(cipher) };
+}
+
+async function decryptPayload(enc) {
+  const salt = b64ToBuf(enc.s);
+  const iv   = b64ToBuf(enc.i);
+  const data = b64ToBuf(enc.d);
+  const key  = await deriveKey(salt);
+  const plain = await crypto.subtle.decrypt({ name:'AES-GCM', iv }, key, data);
+  return JSON.parse(new TextDecoder().decode(plain));
+}
+
+/* ============================================================
+   13. ССЫЛКА
+   ============================================================ */
+async function generateLink() {
+  if (!state.text.trim() && state.icons.length === 0 && !state.imageData) {
+    showToast('Добавь текст, эмодзи или картинку!', '#ff6b6b');
+    return;
+  }
+
+  state.recipient = document.getElementById('recipientInput').value.trim();
+  state.sender = document.getElementById('senderInput').value.trim();
+
+  const payload = {
+    mode: state.mode,
+    icons: state.icons,
+    b: state.imageData ? null : state.bg,
+    img: state.imageData || null,
+    asp: state.aspect,
+    t: state.text,
+    fs: state.fontSize,
+    tc: state.textColor,
+    tf: state.textFont,
+    al: state.align,
+    tp: state.textPos,
+    r: state.recipient,
+    s: state.sender
+  };
+
+  try {
+    const enc = await encryptPayload(payload);
+    const packed = JSON.stringify(enc);
+    const b64 = btoa(unescape(encodeURIComponent(packed)))
+      .replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+
+    const base = location.origin + location.pathname;
+    const link = `${base}#card=${b64}`;
+
+    linkOutput.value = link;
+    resultBox.classList.add('active');
+    linkOutput.select();
+
+    const warn = document.getElementById('linkWarn');
+    if (link.length > 8000) {
+      warn.style.display = 'block';
+      warn.textContent = `Ссылка длинная (${link.length} символов) — мессенджеры могут обрезать.`;
+    } else {
+      warn.style.display = 'none';
+    }
+
+    showToast('Ссылка готова!', '#4ecdc4');
+  } catch (e) {
+    console.error(e);
+    showToast('Ошибка шифрования', '#ff6b6b');
+  }
+}
+
+function copyLink() {
+  linkOutput.select();
+  document.execCommand('copy');
+  if (navigator.clipboard) navigator.clipboard.writeText(linkOutput.value);
+  showToast('Ссылка скопирована!', '#4ecdc4');
+}
+
+/* ============================================================
+   14. ПОЛУЧАТЕЛЬ
+   ============================================================ */
+const STORAGE_KEY = 'card_first_open_';
+
+function getMskDate(ts = Date.now()) {
+  const now = new Date(ts);
+  return new Date(now.getTime() + (3*60 + now.getTimezoneOffset())*60000);
+}
+function isDec31Msk(ts = Date.now()) {
+  const d = getMskDate(ts);
+  return d.getMonth() === 11 && d.getDate() === 31;
+}
+function getFirstOpen(cardId) {
+  const key = STORAGE_KEY + cardId;
+  const raw = localStorage.getItem(key);
+  if (raw) return parseInt(raw, 10);
+  const now = Date.now();
+  localStorage.setItem(key, String(now));
+  return now;
+}
+
+async function showReceiver() {
+  const hash = location.hash;
+  if (!hash.startsWith('#card=')) return;
+
+  const receiverEl = document.getElementById('receiver');
+  let card;
+  try {
+    const b64 = hash.slice(6);
+    const packed = decodeURIComponent(escape(atob(
+      b64.replace(/-/g,'+').replace(/_/g,'/').padEnd(Math.ceil(b64.length/4)*4,'=')
+    )));
+    const enc = JSON.parse(packed);
+    card = await decryptPayload(enc);
+  } catch (e) {
+    console.error(e);
+    receiverEl.innerHTML = `
+      <div class="locked">
+        <div class="lock-icon">⚠️</div>
+        <h2>Ссылка повреждена</h2>
+      </div>`;
+    receiverEl.classList.add('active');
+    return;
+  }
+
+  const cardId = hash.slice(6, 30);
+  const firstOpenTs = getFirstOpen(cardId);
+  const unlocked = isDec31Msk(firstOpenTs);
+
+  if (unlocked) {
+    // ===== ОТКРЫТА =====
+    const greeting = card.r ? `Дорогой(ая) ${card.r}!\n\n` : '';
+    const signature = card.s ? `\n\n— ${card.s}` : '';
+    const fullText = escapeHtml(greeting + card.t + signature);
+
+    const aspect = card.asp || '3/4';
+    let bgStyle = card.img
+      ? `background:url(${card.img}) center/cover no-repeat;`
+      : `background:${card.b || '#1a2a38'};`;
+
+    let iconsHtml = '';
+    (card.icons || []).forEach(item => {
+      let content = '';
+      if (item.type === 'image') {
+        content = `<img src="${item.value}" class="big-img" draggable="false">`;
+      } else {
+        content = `<div class="big-emoji">${item.value}</div>`;
+      }
+      iconsHtml += `
+        <div class="abs-item" style="left:${item.x}%;top:${item.y}%">
+          ${content}
+        </div>`;
+    });
+
+    receiverEl.innerHTML = `
+      <div class="card-view" style="${bgStyle} aspect-ratio:${aspect};">
+        ${card.img ? '<div class="shade" style="background:rgba(0,0,0,.25)"></div>' : ''}
+        
+        ${iconsHtml}
+
+        <div class="abs-item" style="left:${card.tp.x}%;top:${card.tp.y}%">
+          <div class="msg" style="font-family:${card.tf || 'var(--font-christmas)'}; font-size:${card.fs || 20}px;color:${card.tc || '#fff'};text-align:${card.al || 'center'}">${fullText}</div>
+        </div>
+      </div>`;
+  } else {
+    // ===== ЗАМОК =====
+    let firstIconHtml = '🔒'; 
+    if (card.icons && card.icons.length > 0) {
+      const first = card.icons[0];
+      if (first.type === 'emoji') {
+        firstIconHtml = first.value;
+      } else {
+        firstIconHtml = `<img src="${first.value}" style="max-width:120px; max-height:120px; object-fit:contain;">`;
+      }
+    }
+    
+    const greeting = card.r ? `<div class="greeting">Для: ${escapeHtml(card.r)}</div>` : '';
+    
+    const firstMsk = getMskDate(firstOpenTs);
+    const firstEkb = new Date(firstOpenTs + (5*60 + new Date().getTimezoneOffset())*60000);
+    const fmtFirstMsk = firstMsk.toLocaleString('ru-RU', { day:'2-digit', month:'2-digit', year:'numeric', hour:'2-digit', minute:'2-digit' });
+    const fmtFirstEkb = firstEkb.toLocaleString('ru-RU', { day:'2-digit', month:'2-digit', year:'numeric', hour:'2-digit', minute:'2-digit' });
+
+    const currentYear = new Date().getFullYear();
+    let unlockYear = currentYear;
+    const nowMsk = getMskDate(Date.now());
+    if (nowMsk.getMonth() === 11 && nowMsk.getDate() > 31) unlockYear++;
+    
+    const unlockMsk = new Date(`${unlockYear}-12-31T00:00:00+03:00`);
+    const unlockEkb = new Date(`${unlockYear}-12-31T00:00:00+05:00`);
+    
+    const fmtUnlockMsk = unlockMsk.toLocaleString('ru-RU', { day:'2-digit', month:'long', year:'numeric', hour:'2-digit', minute:'2-digit' });
+    const fmtUnlockEkb = unlockEkb.toLocaleString('ru-RU', { day:'2-digit', month:'long', year:'numeric', hour:'2-digit', minute:'2-digit' });
+
+    const fromSender = card.s ? `<div class="from-sender">От: ${escapeHtml(card.s)}</div>` : '';
+
+    receiverEl.innerHTML = `
+      <div class="locked">
+        <div class="lock-icon" id="animatedIcon">${firstIconHtml}</div>
+        ${greeting}
+        
+        <h2>Открытка пока запечатана</h2>
+        <p>Кто-то отправил тебе новогоднюю открытку,<br>но её можно открыть только в особый день.</p>
+        
+        <div class="date-badge">31 декабря</div>
+        
+        <div class="unlock-time">
+          Откроется ровно в <b>00:00</b>:<br>
+          <b>${fmtUnlockMsk}</b> (МСК)<br>
+          <b>${fmtUnlockEkb}</b> (ЕКБ)
+        </div>
+
+        <div class="status-line">
+          Время первого открытия зафиксировано:<br>
+          <b>${fmtFirstMsk} МСК</b><br>
+          <b>${fmtFirstEkb} ЕКБ</b>
+        </div>
+
+        ${fromSender}
+      </div>`;
+    
+    // Запуск анимации смены эмодзи
+    startIconAnimation();
+  }
+  receiverEl.classList.add('active');
+}
+
+// Анимация смены эмодзи на замке
+function startIconAnimation() {
+  const el = document.getElementById('animatedIcon');
+  if (!el) return;
+
+  // Если пользователь загрузил свою картинку на 1-е место, не меняем её
+  if (el.innerHTML.includes('<img')) return;
+
+  const emojis = ['🔒', '⛄', '🎄', '🔔', '🎁', '❄️', '🦌', '✨', '🧸', '🌟'];
+  let idx = 0;
+  
+  // Устанавливаем начальный размер/анимацию
+  el.style.animation = 'pulse 2s infinite, bounceIn 0.8s';
+
+  setInterval(() => {
+    idx = (idx + 1) % emojis.length;
+    el.textContent = emojis[idx];
+    // Перезапускаем bounceIn
+    el.style.animation = 'none';
+    el.offsetHeight; // триггер reflow
+    el.style.animation = 'pulse 2s infinite, bounceIn 0.8s';
+  }, 2500); // Меняется каждые 2.5 секунды
+}
+
+function escapeHtml(s) {
+  return s.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+showReceiver();
+
+/* ============================================================
+   15. СНЕГ + TOAST
+   ============================================================ */
+function createSnow() {
+  for (let i = 0; i < 40; i++) {
+    const s = document.createElement('div');
+    s.className = 'snowflake';
+    s.textContent = ['❄','❅','❆','•'][Math.floor(Math.random()*4)];
+    s.style.left = Math.random()*100 + 'vw';
+    s.style.animationDuration = (5 + Math.random()*10) + 's';
+    s.style.animationDelay = Math.random()*5 + 's';
+    s.style.fontSize = (0.6 + Math.random()*1.2) + 'em';
+    document.body.appendChild(s);
+  }
+}
+createSnow();
+
+function showToast(msg, color) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.style.background = color || '#4ecdc4';
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 3000);
+}
+
+modal.addEventListener('click', e => { if (e.target === modal) closeEditor(); });
+</script>
+</body>
+</html>
